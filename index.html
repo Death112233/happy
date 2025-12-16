@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Happy Birthday Akshara - Architectural Marvel</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <style>
+
+        body { 
+
+            margin: 0; 
+
+            overflow: hidden; 
+
+            background-color: #000;
+
+            font-family: 'Cinzel', serif;
+
+            user-select: none;
+
+        }
+
+        #canvas-container { 
+
+            width: 100vw; 
+
+            height: 100vh; 
+
+            display: block; 
+
+            opacity: 0;
+
+            transition: opacity 3s ease-in;
+
+        }
+
+        #intro-layer {
+
+            position: absolute;
+
+            top: 0;
+
+            left: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            background: #050505;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+
+            align-items: center;
+
+            z-index: 999;
+
+            pointer-events: none;
+
+        }
+
+        .intro-text {
+
+            color: #FF69B4;
+
+            font-size: clamp(30px, 6vw, 80px);
+
+            text-align: center;
+
+            opacity: 0;
+
+            transform: scale(0.9);
+
+            animation: textReveal 8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+
+            text-shadow: 0 0 30px #FF1493, 0 0 60px #C71585;
+
+            letter-spacing: 8px;
+
+            font-weight: 800;
+
+            border-bottom: 2px solid rgba(255,105,180,0.3);
+
+            padding-bottom: 20px;
+
+        }
+
+        .sub-text {
+
+            color: #FFD700;
+
+            font-family: 'Cinzel', serif;
+
+            font-size: clamp(12px, 2vw, 24px);
+
+            margin-top: 30px;
+
+            opacity: 0;
+
+            animation: subTextReveal 8s forwards;
+
+            letter-spacing: 4px;
+
+            text-transform: uppercase;
+
+        }
+
+        @keyframes textReveal {
+
+            0% { opacity: 0; transform: scale(0.9) translateY(30px); filter: blur(10px); }
+
+            20% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); }
+
+            85% { opacity: 1; transform: scale(1.05); filter: blur(0px); }
+
+            100% { opacity: 0; transform: scale(1.1) translateY(-20px); filter: blur(5px); }
+
+        }
+
+        @keyframes subTextReveal {
+
+            0% { opacity: 0; }
+
+            30% { opacity: 0; transform: translateY(10px); }
+
+            40% { opacity: 1; transform: translateY(0); }
+
+            85% { opacity: 1; }
+
+            100% { opacity: 0; transform: translateY(-10px); }
+
+        }
+
+        #ui-layer {
+
+            position: absolute;
+
+            top: 0; left: 0; width: 100%; height: 100%;
+
+            pointer-events: none;
+
+            opacity: 0;
+
+            transition: opacity 2s ease;
+
+            transition-delay: 8.5s;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: flex-end;
+
+            padding: 30px;
+
+            box-sizing: border-box;
+
+        }
+
+        .visible-ui { opacity: 1 !important; }
+
+        .controls-hint {
+
+            color: rgba(255,255,255,0.5);
+
+            font-family: 'Cinzel', serif;
+
+            font-size: 12px;
+
+            text-shadow: 2px 2px 4px #000;
+
+            border-left: 3px solid #FF69B4;
+
+            padding-left: 10px;
+
+        }
+
+        .watermark {
+
+            position: absolute;
+
+            top: 30px; right: 30px;
+
+            color: rgba(255,255,255,0.2);
+
+            font-family: 'Press Start 2P', cursive;
+
+            font-size: 10px;
+
+            letter-spacing: 2px;
+
+        }
+
+        .loading-bar {
+
+            position: absolute;
+
+            bottom: 0;
+
+            left: 0;
+
+            height: 4px;
+
+            background: #FF69B4;
+
+            width: 0%;
+
+            transition: width 0.5s;
+
+            z-index: 1000;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+
+    <div id="intro-layer">
+
+        <div class="intro-text">HAPPY BIRTHDAY<br>AKSHARA</div>
+
+        <div class="sub-text">Architecting The Royal Citadel</div>
+
+        <div class="loading-bar" id="loadBar"></div>
+
+    </div>
+
+
+
+    <div id="ui-layer">
+
+        <div class="controls-hint">
+
+            INTERACTIVE VIEW<br>
+
+            Drag to Orbit • Scroll to Zoom
+
+        </div>
+
+    </div>
+
+    
+
+    <div class="watermark">ENGINEER MODE: ON</div>
+
+
+
+    <div id="canvas-container"></div>
+
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/simplex-noise/2.4.0/simplex-noise.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/math/SimplexNoise.js"></script>
+
+
+
+    <script>
+
+        const CONFIG = {
+
+            bloomStrength: 1.2,
+
+            bloomRadius: 0.5,
+
+            bloomThreshold: 0.7,
+
+            fogColor: 0x0a0a15,
+
+            bgColor: 0x050510
+
+        };
+
+
+
+        const scene = new THREE.Scene();
+
+        scene.background = new THREE.Color(CONFIG.bgColor);
+
+        scene.fog = new THREE.FogExp2(CONFIG.fogColor, 0.0035);
+
+        
+
+        const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 1, 3000);
+
+        camera.position.set(0, 100, 250);
+
+
+
+        const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance", stencil: false, depth: true });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+
+        renderer.shadowMap.enabled = true;
+
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+        renderer.toneMappingExposure = 1.1;
+
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+
+        controls.enableDamping = true;
+
+        controls.dampingFactor = 0.05;
+
+        controls.maxPolarAngle = Math.PI / 2 - 0.02;
+
+        controls.minDistance = 20;
+
+        controls.maxDistance = 400;
+
+        controls.autoRotate = true;
+
+        controls.autoRotateSpeed = 0.3;
+
+
+
+        const renderScene = new THREE.RenderPass(scene, camera);
+
+        const bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.5, 0.4, 0.85);
+
+        bloomPass.threshold = CONFIG.bloomThreshold;
+
+        bloomPass.strength = CONFIG.bloomStrength;
+
+        bloomPass.radius = CONFIG.bloomRadius;
+
+
+
+        const composer = new THREE.EffectComposer(renderer);
+
+        composer.addPass(renderScene);
+
+        composer.addPass(bloomPass);
+
+
+
+        function generateProceduralTexture(type, hexColor, roughness) {
+
+            const size = 128;
+
+            const canvas = document.createElement('canvas');
+
+            canvas.width = size; canvas.height = size;
+
+            const ctx = canvas.getContext('2d');
+
+            
+
+            ctx.fillStyle = hexColor;
+
+            ctx.fillRect(0,0,size,size);
+
+            
+
+            const imgData = ctx.getImageData(0,0,size,size);
+
+            const data = imgData.data;
+
+            
+
+            for(let i=0; i<data.length; i+=4) {
+
+                const noise = (Math.random()-0.5) * roughness * 255;
+
+                data[i] = Math.max(0, Math.min(255, data[i] + noise));
+
+                data[i+1] = Math.max(0, Math.min(255, data[i+1] + noise));
+
+                data[i+2] = Math.max(0, Math.min(255, data[i+2] + noise));
+
+            }
+
+            ctx.putImageData(imgData, 0, 0);
+
+
+
+            if(type === 'brick' || type === 'stone') {
+
+                ctx.strokeStyle = "rgba(0,0,0,0.3)";
+
+                ctx.lineWidth = 1;
+
+                if(type === 'brick') {
+
+                    for(let y=0; y<=size; y+=16) {
+
+                        ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(size,y); ctx.stroke();
+
+                        for(let x=0; x<=size; x+=32) {
+
+                            let off = (y/16)%2 === 0 ? 0 : 16;
+
+                            ctx.beginPath(); ctx.moveTo(x+off, y); ctx.lineTo(x+off, y+16); ctx.stroke();
+
+                        }
+
+                    }
+
+                } else {
+
+                     for(let i=0; i<40; i++) {
+
+                         ctx.strokeRect(Math.random()*size, Math.random()*size, Math.random()*20+10, Math.random()*20+10);
+
+                     }
+
+                }
+
+            }
+
+            if(type === 'wood') {
+
+                ctx.fillStyle = "rgba(0,0,0,0.1)";
+
+                for(let i=0; i<size; i+=2) {
+
+                    if(Math.random()>0.5) ctx.fillRect(0, i, size, 1);
+
+                }
+
+            }
+
+
+
+            const tex = new THREE.CanvasTexture(canvas);
+
+            tex.magFilter = THREE.NearestFilter;
+
+            tex.minFilter = THREE.NearestFilter;
+
+            return tex;
+
+        }
+
+
+
+        const mats = {
+
+            stone: new THREE.MeshStandardMaterial({ map: generateProceduralTexture('stone', '#5c5c5c', 0.1), roughness: 0.8 }),
+
+            stone_dark: new THREE.MeshStandardMaterial({ map: generateProceduralTexture('stone', '#333333', 0.1), roughness: 0.9 }),
+
+            brick: new THREE.MeshStandardMaterial({ map: generateProceduralTexture('brick', '#e8e8e8', 0.05), roughness: 0.3 }),
+
+            roof: new THREE.MeshStandardMaterial({ map: generateProceduralTexture('stone', '#2a2a4a', 0.05), roughness: 0.6, color: 0x483D8B }),
+
+            gold: new THREE.MeshStandardMaterial({ color: 0xFFD700, metalness: 0.9, roughness: 0.1, emissive: 0xaa8800, emissiveIntensity: 0.2 }),
+
+            wood: new THREE.MeshStandardMaterial({ map: generateProceduralTexture('wood', '#3e2723', 0.2), roughness: 0.9 }),
+
+            glow: new THREE.MeshStandardMaterial({ color: 0x00FFFF, emissive: 0x00FFFF, emissiveIntensity: 3 }),
+
+            window: new THREE.MeshStandardMaterial({ color: 0xFFA500, emissive: 0xFF8C00, emissiveIntensity: 1.5, transparent: true, opacity: 0.9 }),
+
+            grass: new THREE.MeshStandardMaterial({ map: generateProceduralTexture('stone', '#1a331a', 0.2), roughness: 1 }),
+
+            water: new THREE.MeshStandardMaterial({ color: 0x001133, transparent: true, opacity: 0.8, metalness: 0.9, roughness: 0.05 })
+
+        };
+
+
+
+        const blockPositions = {};
+
+        Object.keys(mats).forEach(k => blockPositions[k] = []);
+
+
+
+        function add(type, x, y, z, sx=1, sy=1, sz=1, rx=0, ry=0, rz=0) {
+
+            if(!blockPositions[type]) blockPositions[type] = [];
+
+            blockPositions[type].push({x, y, z, sx, sy, sz, rx, ry, rz});
+
+        }
+
+
+
+        function buildCylinder(x, z, yStart, h, r, mat, hollow=false) {
+
+            const circumference = 2 * Math.PI * r;
+
+            const steps = Math.floor(circumference * 1.5); 
+
+            for(let y = 0; y < h; y++) {
+
+                for(let i = 0; i < steps; i++) {
+
+                    const angle = (i / steps) * Math.PI * 2;
+
+                    const bx = Math.round(x + Math.cos(angle) * r);
+
+                    const bz = Math.round(z + Math.sin(angle) * r);
+
+                    add(mat, bx, yStart + y, bz);
+
+                }
+
+                if(!hollow && r > 1) {
+
+                    // Internal fill (simplified)
+
+                    for(let ir = 1; ir < r; ir+=1) {
+
+                         const isteps = Math.floor(2*Math.PI*ir*1.5);
+
+                         for(let ii=0; ii<isteps; ii++) {
+
+                             const ang = (ii/isteps)*Math.PI*2;
+
+                             add(mat, Math.round(x+Math.cos(ang)*ir), yStart+y, Math.round(z+Math.sin(ang)*ir));
+
+                         }
+
+                    }
+
+                    add(mat, x, yStart+y, z);
+
+                }
+
+            }
+
+        }
+
+
+
+        function buildOctagonTower(cx, cz, yBase, h, radius, matEdge, matFill) {
+
+            // Precise octagonal coordinates
+
+            for(let y = 0; y < h; y++) {
+
+                for(let r = 0; r <= radius; r++) {
+
+                    for(let x = -r; x <= r; x++) {
+
+                        for(let z = -r; z <= r; z++) {
+
+                            // Octagon logic: |x| + |z| < (r * 1.5) approx
+
+                            if(Math.abs(x) + Math.abs(z) <= r * 1.5 + 0.5) {
+
+                                let isEdge = (Math.abs(x) + Math.abs(z) > (radius * 1.5) - 1.5) || Math.abs(x) >= radius || Math.abs(z) >= radius;
+
+                                add(isEdge ? matEdge : matFill, cx+x, yBase+y, cz+z);
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+                // Decorative bands
+
+                if(y % 8 === 0 && y > 0) {
+
+                    // Add external ring
+
+                    for(let i=0; i<8; i++) {
+
+                        let angle = (i/8)*Math.PI*2;
+
+                        let ox = Math.round(cx + Math.cos(angle)*(radius+1));
+
+                        let oz = Math.round(cz + Math.sin(angle)*(radius+1));
+
+                        add('stone_dark', ox, yBase+y, oz, 0.8, 0.8, 0.8);
+
+                    }
+
+                }
+
+            }
+
+        }
+
+
+
+        function buildFlyingButtress(x1, z1, x2, z2, yBase, height, width) {
+
+            // Arch curve logic
+
+            const dist = Math.sqrt(Math.pow(x2-x1, 2) + Math.pow(z2-z1, 2));
+
+            const steps = Math.ceil(dist * 2);
+
+            for(let i=0; i<=steps; i++) {
+
+                const t = i/steps;
+
+                const xc = x1 + (x2-x1)*t;
+
+                const zc = z1 + (z2-z1)*t;
+
+                // Parabola arch
+
+                const yc = yBase + height * Math.sin(t * Math.PI);
+
+                
+
+                // Pillar at start
+
+                if(t < 0.2) add('stone_dark', xc, yBase + height*t*2, zc, width, 1, width);
+
+                
+
+                // The arch itself
+
+                add('stone', xc, yc, zc, width, 0.8, width);
+
+                add('stone', xc, yc+0.8, zc, width*0.8, 0.5, width*0.8);
+
+            }
+
+        }
+
+
+
+        function buildSpire(cx, cz, yBase, w, h, mat) {
+
+            for(let y=0; y<h; y++) {
+
+                const progress = y/h;
+
+                const currentW = w * (1 - progress);
+
+                if(currentW < 0.2) break;
+
+                
+
+                // Cross shape spire
+
+                add(mat, cx, yBase+y, cz, currentW, 1, currentW);
+
+                // Detail fins
+
+                if(y % 2 === 0) {
+
+                    add('gold', cx + currentW/2, yBase+y, cz, 0.1, 1, 0.1);
+
+                    add('gold', cx - currentW/2, yBase+y, cz, 0.1, 1, 0.1);
+
+                    add('gold', cx, yBase+y, cz + currentW/2, 0.1, 1, 0.1);
+
+                    add('gold', cx, yBase+y, cz - currentW/2, 0.1, 1, 0.1);
+
+                }
+
+            }
+
+            // Top jewel
+
+            add('glow', cx, yBase+h, cz, 0.5, 2, 0.5);
+
+        }
+
+
+
+        function buildWindow(x, y, z, dir) {
+
+            // Tall gothic window
+
+            for(let i=0; i<4; i++) {
+
+                if(dir === 'z') {
+
+                    add('window', x, y+i, z, 0.1, 1, 0.8);
+
+                    add('stone_dark', x, y+i, z+0.5, 0.2, 1, 0.2); // frame
+
+                    add('stone_dark', x, y+i, z-0.5, 0.2, 1, 0.2);
+
+                } else {
+
+                    add('window', x, y+i, z, 0.8, 1, 0.1);
+
+                    add('stone_dark', x+0.5, y+i, z, 0.2, 1, 0.2);
+
+                    add('stone_dark', x-0.5, y+i, z, 0.2, 1, 0.2);
+
+                }
+
+            }
+
+            // Arch top
+
+            if(dir === 'z') add('stone_dark', x, y+4, z, 0.2, 0.5, 0.8);
+
+            else add('stone_dark', x, y+4, z, 0.8, 0.5, 0.2);
+
+        }
+
+
+
+        function buildCathedralKeep() {
+
+            // Main Body
+
+            const w = 16;
+
+            const l = 30;
+
+            const h = 40;
+
+            const baseX = 0; const baseZ = 0; const baseY = 10;
+
+
+
+            // Nave (Main Hall)
+
+            for(let y=0; y<h; y++) {
+
+                // Walls
+
+                for(let z=-l/2; z<=l/2; z++) {
+
+                    add('brick', baseX-w/2, baseY+y, baseZ+z);
+
+                    add('brick', baseX+w/2, baseY+y, baseZ+z);
+
+                    
+
+                    // Windows every 4 blocks
+
+                    if(z % 6 === 0 && Math.abs(z) < l/2 - 2 && y > 10 && y < 30 && y%6===0) {
+
+                        buildWindow(baseX-w/2, baseY+y, baseZ+z, 'z');
+
+                        buildWindow(baseX+w/2, baseY+y, baseZ+z, 'z');
+
+                    }
+
+                }
+
+                for(let x=-w/2; x<=w/2; x++) {
+
+                    add('brick', baseX+x, baseY+y, baseZ-l/2);
+
+                    add('brick', baseX+x, baseY+y, baseZ+l/2);
+
+                }
+
+            }
+
+            
+
+            // Roof
+
+            for(let i=0; i<=w/2; i++) {
+
+                for(let z=-l/2; z<=l/2; z++) {
+
+                    add('roof', baseX-w/2+i, baseY+h+i, baseZ+z);
+
+                    add('roof', baseX+w/2-i, baseY+h+i, baseZ+z);
+
+                }
+
+            }
+
+            
+
+            // Buttresses
+
+            for(let z=-l/2 + 4; z<=l/2 - 4; z+=6) {
+
+                // Left
+
+                buildFlyingButtress(baseX-w/2-6, baseZ+z, baseX-w/2, baseZ+z, baseY, 25, 1);
+
+                // Right
+
+                buildFlyingButtress(baseX+w/2+6, baseZ+z, baseX+w/2, baseZ+z, baseY, 25, 1);
+
+            }
+
+            
+
+            // Central Spire
+
+            buildSpire(0, 0, baseY+h+w/2, 4, 30, 'gold');
+
+            
+
+            // Front Facade Towers (Westwork)
+
+            buildOctagonTower(baseX-w/2-2, baseZ+l/2, baseY, h+10, 4, 'stone_dark', 'brick');
+
+            buildOctagonTower(baseX+w/2+2, baseZ+l/2, baseY, h+10, 4, 'stone_dark', 'brick');
+
+            buildSpire(baseX-w/2-2, baseZ+l/2, baseY+h+10, 5, 20, 'roof');
+
+            buildSpire(baseX+w/2+2, baseZ+l/2, baseY+h+10, 5, 20, 'roof');
+
+
+
+            // Rose Window
+
+            for(let r=1; r<5; r+=0.5) {
+
+                let steps = r*8;
+
+                for(let i=0; i<steps; i++) {
+
+                    let a = (i/steps)*Math.PI*2;
+
+                    add('window', Math.cos(a)*r, baseY+25+Math.sin(a)*r, baseZ+l/2+1, 0.5, 0.5, 0.5);
+
+                }
+
+            }
+
+        }
+
+
+
+        function buildGatehouse() {
+
+            const z = 45;
+
+            // Two massive towers
+
+            buildOctagonTower(-15, z, 5, 30, 6, 'stone', 'stone_dark');
+
+            buildOctagonTower(15, z, 5, 30, 6, 'stone', 'stone_dark');
+
+            
+
+            // Roofs
+
+            buildSpire(-15, z, 35, 7, 15, 'roof');
+
+            buildSpire(15, z, 35, 7, 15, 'roof');
+
+
+
+            // Archway
+
+            for(let x=-9; x<=9; x++) {
+
+                for(let y=5; y<25; y++) {
+
+                    add('brick', x, y, z);
+
+                }
+
+                add('stone', x, 25, z); // battlement base
+
+                if(x%2===0) add('stone', x, 26, z); // crenellation
+
+            }
+
+            
+
+            // Portcullis Opening
+
+            for(let x=-4; x<=4; x++) {
+
+                for(let y=5; y<15; y++) {
+
+                    // Empty space, maybe iron bars
+
+                    if(x%2===0 || y%2===0) add('stone_dark', x, y, z, 0.2, 0.2, 0.2);
+
+                }
+
+            }
+
+        }
+
+
+
+        function buildOuterWalls() {
+
+            const points = [
+
+                [-40, 40], [40, 40], [40, -40], [-40, -40]
+
+            ];
+
+            // Corner Bastions
+
+            points.forEach(p => {
+
+                buildOctagonTower(p[0], p[1], 0, 20, 8, 'stone', 'stone');
+
+                buildSpire(p[0], p[1], 20, 9, 10, 'stone_dark');
+
+            });
+
+
+
+            // Walls
+
+            for(let x=-40; x<=40; x++) {
+
+                // Back Wall
+
+                for(let y=0; y<15; y++) add('stone', x, y, -40);
+
+                add('stone_dark', x, 15, -40, 1.2, 1, 1.2); // Overhang
+
+                if(x%2===0) add('stone', x, 16, -40);
+
+            }
+
+            for(let z=-40; z<=40; z++) {
+
+                // Side Walls
+
+                for(let y=0; y<15; y++) {
+
+                    add('stone', -40, y, z);
+
+                    add('stone', 40, y, z);
+
+                }
+
+                add('stone_dark', -40, 15, z, 1.2, 1, 1.2);
+
+                add('stone_dark', 40, 15, z, 1.2, 1, 1.2);
+
+                if(z%2===0) {
+
+                    add('stone', -40, 16, z);
+
+                    add('stone', 40, 16, z);
+
+                }
+
+            }
+
+        }
+
+
+
+        function buildBridge() {
+
+            // Drawbridge
+
+            for(let z=50; z<80; z++) {
+
+                for(let x=-4; x<=4; x++) {
+
+                    add('wood', x, 5, z);
+
+                }
+
+                // Railings
+
+                add('wood', -4.5, 6, z, 0.5, 1, 0.5);
+
+                add('wood', 4.5, 6, z, 0.5, 1, 0.5);
+
+                // Rope detail
+
+                if(z%4===0) {
+
+                     add('wood', -4.5, 7, z, 0.2, 0.2, 4);
+
+                     add('wood', 4.5, 7, z, 0.2, 0.2, 4);
+
+                }
+
+            }
+
+            // Support Arches
+
+            for(let z=55; z<75; z+=10) {
+
+                add('stone', -4, 0, z, 2, 5, 2);
+
+                add('stone', 4, 0, z, 2, 5, 2);
+
+            }
+
+        }
+
+
+
+        function buildTerrain() {
+
+            const simplex = new SimplexNoise();
+
+            for(let x=-100; x<=100; x+=1) {
+
+                for(let z=-100; z<=100; z+=1) {
+
+                    const d = Math.sqrt(x*x + z*z);
+
+                    
+
+                    // Castle Foundation (Flat)
+
+                    if(d < 45) {
+
+                        add('stone_dark', x, 4, z); // Floor
+
+                        continue;
+
+                    }
+
+                    
+
+                    // Moat
+
+                    if(d >= 45 && d < 60) {
+
+                        // Water
+
+                        add('water', x, 2, z);
+
+                        add('stone', x, -5, z);
+
+                        continue;
+
+                    }
+
+
+
+                    // Hills
+
+                    let h = Math.floor(simplex.noise2D(x*0.02, z*0.02) * 10 + 5);
+
+                    if(Math.abs(x) < 10 && z > 50) h = 4; // Path for bridge
+
+                    
+
+                    for(let y=h; y>=h-3; y--) {
+
+                        if(y===h) add('grass', x, y, z);
+
+                        else add('stone', x, y, z);
+
+                    }
+
+                    
+
+                    // Random Trees
+
+                    if(d > 65 && Math.random() < 0.015) {
+
+                        const th = 5 + Math.random()*5;
+
+                        add('wood', x, h+1, z, 1, th, 1); // trunk
+
+                        // Leaves
+
+                        for(let lx=-2; lx<=2; lx++) {
+
+                            for(let lz=-2; lz<=2; lz++) {
+
+                                for(let ly=0; ly<3; ly++) {
+
+                                     if(Math.abs(lx)+Math.abs(lz) < 3) add('grass', x+lx, h+th+ly, z+lz, 0.8, 0.8, 0.8);
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+
+
+        // --- EXECUTE BUILD ---
+
+        document.getElementById('loadBar').style.width = '20%';
+
+        buildTerrain();
+
+        document.getElementById('loadBar').style.width = '40%';
+
+        buildOuterWalls();
+
+        document.getElementById('loadBar').style.width = '60%';
+
+        buildGatehouse();
+
+        document.getElementById('loadBar').style.width = '80%';
+
+        buildCathedralKeep();
+
+        buildBridge();
+
+        document.getElementById('loadBar').style.width = '100%';
+
+
+
+        // --- INSTANCING ---
+
+        const geometry = new THREE.BoxGeometry(1, 1, 1);
+
+        const instancedMeshes = [];
+
+        
+
+        Object.keys(blockPositions).forEach(type => {
+
+            const data = blockPositions[type];
+
+            if(data.length === 0) return;
+
+            
+
+            const mat = mats[type];
+
+            const mesh = new THREE.InstancedMesh(geometry, mat, data.length);
+
+            const dummy = new THREE.Object3D();
+
+            
+
+            data.forEach((d, i) => {
+
+                dummy.position.set(d.x, d.y, d.z);
+
+                dummy.scale.set(d.sx, d.sy, d.sz);
+
+                dummy.rotation.set(d.rx, d.ry, d.rz);
+
+                dummy.updateMatrix();
+
+                mesh.setMatrixAt(i, dummy.matrix);
+
+            });
+
+            
+
+            mesh.castShadow = true;
+
+            mesh.receiveShadow = true;
+
+            if(type === 'glow' || type === 'window') mesh.castShadow = false;
+
+            
+
+            scene.add(mesh);
+
+            instancedMeshes.push(mesh);
+
+        });
+
+
+
+        // --- LIGHTS ---
+
+        const ambient = new THREE.AmbientLight(0x404040, 0.5);
+
+        scene.add(ambient);
+
+
+
+        const moon = new THREE.DirectionalLight(0xaaccff, 0.8);
+
+        moon.position.set(-100, 200, -100);
+
+        moon.castShadow = true;
+
+        moon.shadow.mapSize.width = 4096;
+
+        moon.shadow.mapSize.height = 4096;
+
+        moon.shadow.camera.left = -150;
+
+        moon.shadow.camera.right = 150;
+
+        moon.shadow.camera.top = 150;
+
+        moon.shadow.camera.bottom = -150;
+
+        moon.shadow.bias = -0.0005;
+
+        scene.add(moon);
+
+
+
+        // Spotlights for drama
+
+        const spot1 = new THREE.SpotLight(0xFFD700, 10, 200, 0.5, 0.5, 1);
+
+        spot1.position.set(30, 80, 50);
+
+        spot1.target.position.set(0, 40, 0);
+
+        scene.add(spot1);
+
+        scene.add(spot1.target);
+
+
+
+        const spot2 = new THREE.SpotLight(0xFF69B4, 10, 200, 0.5, 0.5, 1);
+
+        spot2.position.set(-30, 80, 50);
+
+        spot2.target.position.set(0, 40, 0);
+
+        scene.add(spot2);
+
+        scene.add(spot2.target);
+
+
+
+        // --- ANIMATION ---
+
+        let introFinished = false;
+
+        setTimeout(() => {
+
+            introFinished = true;
+
+            document.getElementById('intro-layer').style.display = 'none';
+
+            document.getElementById('canvas-container').style.opacity = 1;
+
+            document.getElementById('ui-layer').classList.add('visible-ui');
+
+            
+
+            // Dramatic camera move
+
+            camera.position.set(0, 150, 200);
+
+            new TWEEN.Tween(camera.position)
+
+                .to({ x: 80, y: 60, z: 80 }, 4000)
+
+                .easing(TWEEN.Easing.Cubic.Out)
+
+                .start();
+
+                
+
+            controls.autoRotateSpeed = 1.0;
+
+        }, 8500);
+
+
+
+        const clock = new THREE.Clock();
+
+
+
+        function animate() {
+
+            requestAnimationFrame(animate);
+
+            const time = clock.getElapsedTime();
+
+            
+
+            if(introFinished) {
+
+                controls.update();
+
+                TWEEN.update();
+
+            } else {
+
+                // Gentle intro drift
+
+                camera.position.z = 250 - time * 5;
+
+            }
+
+
+
+            // Water animation
+
+            mats.water.opacity = 0.6 + Math.sin(time)*0.1;
+
+            
+
+            // Glow pulse
+
+            mats.glow.emissiveIntensity = 2 + Math.sin(time*3);
+
+
+
+            composer.render();
+
+        }
+
+        
+
+        // Tween lib simplified
+
+        const TWEEN = {
+
+            tweens: [],
+
+            update: function() { this.tweens.forEach(t => t.update(performance.now())); },
+
+            Tween: function(obj) {
+
+                this.obj = obj;
+
+                this.to = function(dest, dur) { this.dest = dest; this.dur = dur; return this; };
+
+                this.easing = function(fn) { this.ease = fn; return this; };
+
+                this.start = function() { 
+
+                    this.startTime = performance.now(); 
+
+                    this.startVals = {...this.obj};
+
+                    TWEEN.tweens.push(this);
+
+                    return this;
+
+                };
+
+                this.update = function(time) {
+
+                    let p = Math.min((time - this.startTime) / this.dur, 1);
+
+                    if(this.ease) p = this.ease(p);
+
+                    Object.keys(this.dest).forEach(k => {
+
+                        this.obj[k] = this.startVals[k] + (this.dest[k] - this.startVals[k]) * p;
+
+                    });
+
+                    if(p===1) TWEEN.tweens = TWEEN.tweens.filter(t => t!==this);
+
+                }
+
+            },
+
+            Easing: { Cubic: { Out: function(k) { return --k * k * k + 1; } } }
+
+        };
+
+
+
+        window.addEventListener('resize', () => {
+
+            camera.aspect = window.innerWidth / window.innerHeight;
+
+            camera.updateProjectionMatrix();
+
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            composer.setSize(window.innerWidth, window.innerHeight);
+
+        });
+
+
+
+        animate();
+
+
+
+    </script>
+
+</body>
+
+</html>      
